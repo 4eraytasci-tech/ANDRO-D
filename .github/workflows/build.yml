@@ -13,6 +13,9 @@ jobs:
       - name: Kodları indir
         uses: actions/checkout@v4
 
+      - name: ZIP'i aç
+        run: unzip -q bal-kmera-*.zip -d project_src
+
       - name: Java 17 kur
         uses: actions/setup-java@v4
         with:
@@ -25,11 +28,18 @@ jobs:
           gradle-version: '8.7'
 
       - name: APK derle
-        run: gradle assembleDebug
+        run: |
+          if [ -f "project_src/build.gradle.kts" ]; then
+            WORKDIR="project_src"
+          else
+            WORKDIR=$(dirname "$(find project_src -maxdepth 3 -name 'build.gradle.kts' | head -n 1)")
+          fi
+          echo "Çalışma klasörü: $WORKDIR"
+          gradle -p "$WORKDIR" assembleDebug
 
       - name: APK'yı yükle
         uses: actions/upload-artifact@v4
         with:
           name: bal-kmera-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: "**/app/build/outputs/apk/debug/*.apk"
           
